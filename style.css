@@ -1,179 +1,225 @@
-/* Deep Navi - 色彩豊かで豪華なマップアプリスタイル（明るく鮮やか） */
+/* ==========================================================================
+   観光アプリ スタイルシート（テーマ：安心・暖かい・地元）
+   ========================================================================== */
 :root {
-  --primary-grad: linear-gradient(135deg, #FF5E36 0%, #FF2D55 50%, #FF9500 100%);
-  --secondary-grad: linear-gradient(135deg, #00C7FF 0%, #007AFF 100%);
-  --gold-grad: linear-gradient(135deg, #FFCC00 0%, #FF9500 100%);
-  --purple-grad: linear-gradient(135deg, #AF52DE 0%, #5856D6 100%);
-  --emerald-grad: linear-gradient(135deg, #34C759 0%, #30B0C7 100%);
-  
-  --bg-main: linear-gradient(135deg, #EBF4FF 0%, #F5F3FF 50%, #FFF5F5 100%);
-  --bg-card: rgba(255, 255, 255, 0.9);
-  --text-dark: #1C1C1E;
-  --text-muted: #6E6E73;
-  --text-light: #FFFFFF;
-  
-  --shadow-color: 0 10px 30px rgba(0, 122, 255, 0.15);
-  --shadow-neon: 0 8px 25px rgba(255, 45, 85, 0.35);
-  --radius-xl: 24px;
-  --radius-lg: 16px;
-  --radius-md: 12px;
+  /* 指定された基本カラー */
+  --color-main: #23476A;          /* メインの色（見出し・上の帯） */
+  --color-accent: #D98A2B;        /* 強調の色（主なボタン） */
+  --color-bg: #F9F8F6;            /* 背景の色 */
+  --color-text: #333333;          /* 文字の色 */
+
+  /* 読みやすさと温かみを支える補助カラー */
+  --color-white: #FFFFFF;         /* 白（ヘッダー文字・カード背景） */
+  --color-surface: #FFFFFF;       /* カード・入力欄の背景 */
+  --color-surface-sub: #F0EDE6;   /* サブ背景・画像プレースホルダー */
+  --color-text-muted: #595959;    /* 補足文字（コントラスト確保） */
+  --color-border: #DCD7CD;        /* 温かみのある境界線 */
+  --color-main-light: #EBF1F6;    /* メイン色の淡い背景（サブボタン用） */
+  --color-accent-active: #C27820; /* 強調ボタン押下時の色 */
+  --color-main-active: #19344E;   /* メイン色押下時の色 */
+  --color-shadow: rgba(35, 71, 106, 0.08);       /* 柔らかい影 */
+  --color-shadow-accent: rgba(217, 138, 43, 0.25); /* ボタンの優しい影 */
+  --color-focus-ring: rgba(35, 71, 106, 0.2);    /* 入力欄フォーカス時の枠 */
+
+  /* 角丸・サイズ定義 */
+  --radius-xl: 20px;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-pill: 9999px;
+  --btn-min-height: 48px;         /* 44px以上の押しやすい高さ */
 }
 
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'メイリオ', sans-serif;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--bg-main);
-  background-attachment: fixed;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', 'メイリオ', sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
   min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  color: var(--text-dark);
+  -webkit-font-smoothing: antialiased;
 }
 
+/* 見出しの基本スタイル */
+h1, h2, h3, h4 {
+  color: var(--color-main);
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+/* Material Symbols アイコンの整列補助 */
+.material-symbols-outlined,
+.material-symbols-rounded {
+  vertical-align: middle;
+  line-height: 1;
+}
+
+/* スマホ表示枠 */
 .app-viewport {
   width: 100%;
   max-width: 430px;
   min-height: 100vh;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+  background-color: var(--color-bg);
+  box-shadow: 0 0 24px var(--color-shadow);
   display: flex;
   flex-direction: column;
   position: relative;
   overflow-x: hidden;
-  border-left: 1px solid rgba(255, 255, 255, 0.6);
-  border-right: 1px solid rgba(255, 255, 255, 0.6);
+  border-left: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
 }
 
-/* 共通固定ヘッダー */
+/* 共通固定ヘッダー（上の帯：メインの色 #23476A） */
 .app-header {
-  height: 65px;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(12px);
+  min-height: 64px;
+  background-color: var(--color-main);
+  color: var(--color-white);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
+  justify-content: center;
+  padding: 8px 16px;
   position: sticky;
   top: 0;
   z-index: 100;
-  border-bottom: 2px solid #FF9500;
-  box-shadow: 0 4px 20px rgba(255, 149, 0, 0.15);
+  box-shadow: 0 2px 10px var(--color-shadow);
 }
 
 .app-title {
-  font-size: 20px;
-  font-weight: 900;
-  background: var(--primary-grad);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  letter-spacing: 0.8px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--color-white);
+  letter-spacing: 0.04em;
+  text-align: center;
 }
 
-/* 左上固定 戻るボタン */
+/* 左上固定 戻るボタン（高さ44px以上・角丸） */
 .back-btn-fixed {
   position: absolute;
-  left: 14px;
+  left: 12px;
   top: 50%;
   transform: translateY(-50%);
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  background: var(--primary-grad);
-  color: #FFF;
+  min-height: 44px;
+  padding: 8px 14px;
+  background-color: var(--color-white);
+  color: var(--color-main);
   text-decoration: none;
-  font-size: 13px;
-  font-weight: bold;
-  padding: 8px 16px;
-  border-radius: 20px;
-  box-shadow: var(--shadow-neon);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  transition: all 0.2s ease;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  transition: background-color 0.2s ease, transform 0.15s ease;
   z-index: 110;
 }
 
 .back-btn-fixed:active {
-  transform: translateY(-50%) scale(0.95);
+  background-color: var(--color-main-light);
+  transform: translateY(-50%) scale(0.97);
 }
 
 /* メインコンテンツエリア */
 .app-content {
   flex: 1;
-  padding: 20px 16px;
+  padding: 20px 16px 32px;
   display: flex;
   flex-direction: column;
+  font-size: 16px;
 }
 
-/* 鮮やかなボタンデザイン */
+/* 主なボタン（強調の色 #D98A2B / 読みやすい濃色文字） */
 .btn-neon {
   width: 100%;
-  padding: 16px;
-  background: var(--primary-grad);
-  color: #FFF;
-  font-weight: 800;
-  font-size: 16px;
+  min-height: var(--btn-min-height);
+  padding: 12px 20px;
+  background-color: var(--color-accent);
+  color: var(--color-text);
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.4;
   border: none;
   border-radius: var(--radius-lg);
   cursor: pointer;
   text-decoration: none;
   text-align: center;
-  box-shadow: var(--shadow-neon);
-  display: block;
-  transition: all 0.25 ease;
-  letter-spacing: 0.5px;
+  box-shadow: 0 4px 12px var(--color-shadow-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
 .btn-neon:active {
+  background-color: var(--color-accent-active);
   transform: scale(0.98);
-  filter: brightness(0.95);
 }
 
+/* サブボタン（メインの色 #23476A） */
 .btn-secondary-neon {
-  background: var(--secondary-grad);
-  color: #FFF;
-  box-shadow: 0 8px 25px rgba(0, 199, 255, 0.35);
+  background-color: var(--color-main);
+  color: var(--color-white);
+  box-shadow: 0 4px 12px var(--color-shadow);
 }
 
+.btn-secondary-neon:active {
+  background-color: var(--color-main-active);
+}
+
+/* 補助ボタン（白背景＋メイン色枠線） */
 .btn-gold {
-  background: var(--gold-grad);
-  color: #1C1C1E;
-  box-shadow: 0 8px 25px rgba(255, 149, 0, 0.35);
+  background-color: var(--color-surface);
+  color: var(--color-main);
+  border: 2px solid var(--color-main);
+  box-shadow: none;
+}
+
+.btn-gold:active {
+  background-color: var(--color-main-light);
 }
 
 /* グリッドメニュー */
 .menu-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 10px;
+  gap: 14px;
+  margin-top: 8px;
 }
 
 .menu-card {
-  background: #FFF;
-  border: 2px solid transparent;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  padding: 24px 16px;
+  padding: 22px 14px;
+  min-height: 128px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  text-align: center;
   text-decoration: none;
-  color: var(--text-dark);
-  font-weight: bold;
-  font-size: 15px;
-  box-shadow: var(--shadow-color);
-  transition: all 0.3s ease;
+  color: var(--color-text);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.4;
+  box-shadow: 0 3px 10px var(--color-shadow);
+  transition: transform 0.15s ease, background-color 0.2s ease;
   position: relative;
   overflow: hidden;
 }
 
+/* カード上部の控えめなアクセントライン */
 .menu-card::before {
   content: '';
   position: absolute;
@@ -181,34 +227,37 @@ body {
   left: 0;
   width: 100%;
   height: 5px;
-  background: var(--primary-grad);
+  background-color: var(--color-main);
 }
 
-.menu-card:nth-child(2)::before { background: var(--secondary-grad); }
-.menu-card:nth-child(3)::before { background: var(--gold-grad); }
-.menu-card:nth-child(4)::before { background: var(--purple-grad); }
+.menu-card:nth-child(even)::before {
+  background-color: var(--color-accent);
+}
 
 .menu-card:active {
-  transform: scale(0.96);
+  background-color: var(--color-main-light);
+  transform: scale(0.97);
 }
 
 .menu-icon-wrapper {
-  font-size: 38px;
-  margin-bottom: 12px;
+  font-size: 36px;
+  line-height: 1;
+  margin-bottom: 10px;
+  color: var(--color-main);
 }
 
 /* 画像コンテナ */
 .img-container {
   width: 100%;
-  background: #F2F2F7;
+  background-color: var(--color-surface-sub);
   border-radius: var(--radius-lg);
   overflow: hidden;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  box-shadow: var(--shadow-color);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 2px 8px var(--color-shadow);
 }
 
 .img-container img {
@@ -219,44 +268,46 @@ body {
 }
 
 .img-fallback {
-  background: linear-gradient(135deg, #E5E5EA, #D1D1D6);
-  color: var(--text-muted);
-  font-size: 14px;
-  font-weight: bold;
+  background-color: var(--color-surface-sub);
+  color: var(--color-text-muted);
+  font-size: 16px;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 20px;
 }
 
-/* フォーム要素 */
+/* フォーム要素（スマホで拡大されないよう16px以上を確保） */
 .form-group {
   margin-bottom: 20px;
 }
 
 .form-label {
   display: block;
-  font-size: 13px;
-  font-weight: bold;
-  color: #007AFF;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-main);
   margin-bottom: 8px;
 }
 
 .form-input {
   width: 100%;
-  padding: 14px 16px;
-  background: #FFF;
-  border: 2px solid #E5E5EA;
+  min-height: 48px;
+  padding: 12px 16px;
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-border);
   border-radius: var(--radius-md);
-  color: var(--text-dark);
-  font-size: 15px;
+  color: var(--color-text);
+  font-size: 16px;
+  line-height: 1.5;
   outline: none;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .form-input:focus {
-  border-color: #007AFF;
-  box-shadow: 0 0 12px rgba(0, 122, 255, 0.2);
+  border-color: var(--color-main);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
 textarea.form-input {
@@ -268,50 +319,53 @@ textarea.form-input {
 .search-bar {
   display: flex;
   align-items: center;
-  background: #FFF;
-  border: 2px solid #00C7FF;
-  border-radius: 30px;
-  padding: 8px 16px;
-  margin-bottom: 16px;
-  box-shadow: 0 4px 16px rgba(0, 199, 255, 0.2);
+  min-height: 48px;
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-main);
+  border-radius: var(--radius-pill);
+  padding: 4px 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 8px var(--color-shadow);
 }
 
 .search-input {
   flex: 1;
+  min-height: 40px;
   background: transparent;
   border: none;
-  color: var(--text-dark);
-  padding: 8px;
-  font-size: 14px;
+  color: var(--color-text);
+  padding: 6px 8px;
+  font-size: 16px;
   outline: none;
 }
 
-/* 星評価UI */
+/* 星評価UI（タップしやすい大きさ） */
 .star-rating {
   display: flex;
   justify-content: center;
   gap: 12px;
   font-size: 40px;
-  color: #FFCC00;
+  line-height: 1;
+  color: var(--color-accent);
   margin: 20px 0;
   cursor: pointer;
 }
 
-/* グリッド保存 */
+/* グリッド保存（お気に入り一覧） */
 .fav-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 14px;
 }
 
 .fav-card {
   aspect-ratio: 1;
-  background: #FFF;
+  background-color: var(--color-surface);
   border-radius: var(--radius-lg);
   overflow: hidden;
   position: relative;
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  box-shadow: var(--shadow-color);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 3px 10px var(--color-shadow);
 }
 
 .fav-card img {
@@ -324,27 +378,28 @@ textarea.form-input {
   position: absolute;
   top: 10px;
   left: 10px;
-  background: #FFCC00;
-  color: #FFF;
-  border-radius: 50%;
-  width: 28px;
-  height: 28px;
+  background-color: var(--color-accent);
+  color: var(--color-text);
+  border-radius: var(--radius-pill);
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
-  font-weight: bold;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px var(--color-shadow);
 }
 
 /* 投稿カード */
 .post-card {
-  background: #FFF;
+  background-color: var(--color-surface);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  margin-bottom: 20px;
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  box-shadow: var(--shadow-color);
+  margin-bottom: 18px;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 3px 10px var(--color-shadow);
+  font-size: 16px;
 }
 
 .post-card-body {
@@ -353,22 +408,46 @@ textarea.form-input {
 
 .post-actions {
   display: flex;
-  gap: 12px;
-  margin-top: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
 }
 
 .post-action-btn {
-  background: linear-gradient(135deg, #FFF0F5, #FFE4E1);
-  color: #FF2D55;
-  border: 1px solid #FF2D55;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  background-color: var(--color-main-light);
+  color: var(--color-main);
+  border: 1px solid var(--color-main);
   padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 13px;
+  border-radius: var(--radius-pill);
+  font-size: 16px;
   text-decoration: none;
-  font-weight: bold;
-  transition: all 0.2s ease;
+  font-weight: 700;
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
 .post-action-btn:active {
-  transform: scale(0.95);
+  background-color: var(--color-main);
+  color: var(--color-white);
+  transform: scale(0.97);
+}
+
+/* 画面幅が狭いスマートフォン向けの微調整 */
+@media (max-width: 360px) {
+  .app-title {
+    font-size: 17px;
+  }
+
+  .menu-grid,
+  .fav-grid {
+    gap: 10px;
+  }
+
+  .menu-card {
+    padding: 18px 10px;
+  }
 }
