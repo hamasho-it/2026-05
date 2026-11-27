@@ -5,8 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>お問い合わせ</title>
   <link rel="stylesheet" href="./style.css">
+  <style>
+    /* プレースホルダー（クリック前に表示される例示文字）の色を薄くする設定 */
+    .form-input::placeholder {
+      color: #a0a0a0;
+      opacity: 1;
+    }
+    .form-input:focus::placeholder {
+      color: transparent;
+    }
+
+    /* 画面上部にふわっと表示される通知バナー（トースト通知）のスタイル */
+    .toast-notification {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background-color: #28a745;
+      color: #ffffff;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      z-index: 2000;
+      opacity: 0;
+      transition: all 0.4s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast-notification.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
 </head>
 <body>
+  <!-- 送信完了時に表示される通知エリア -->
+  <div id="toast" class="toast-notification">✅ 送信されました</div>
+
   <div class="app-viewport">
     <header class="app-header">
       <a href="./index.html" class="back-btn-fixed">戻る</a>
@@ -14,26 +51,50 @@
     </header>
 
     <main class="app-content">
-      <form onsubmit="event.preventDefault();">
+      <form id="contactForm">
         <div class="form-group">
           <label class="form-label">お名前</label>
-          <input type="text" class="form-input" value="轟駆　雷名" placeholder="お名前を入力">
+          <input type="text" id="userName" class="form-input" placeholder="轟駆 雷名" required>
         </div>
 
         <div class="form-group">
           <label class="form-label">メールアドレス</label>
-          <input type="email" class="form-input" value="sample_user@example.com" placeholder="メールアドレスを入力">
+          <input type="email" id="userEmail" class="form-input" placeholder="sample_user@example.com" required>
         </div>
 
         <div class="form-group">
           <label class="form-label">お問い合わせ内容</label>
-          <textarea class="form-input" placeholder="お問い合わせ内容を入力してください">トイレに行きたい</textarea>
+          <textarea id="userMessage" class="form-input" placeholder="トイレに行きたい" required></textarea>
         </div>
 
-        <button type="button" class="btn-neon" style="margin-top: 20px;">内容を送信</button>
+        <!-- type="submit" にすることで未入力チェックが自動で働きます -->
+        <button type="submit" class="btn-neon" style="margin-top: 20px;">内容を送信</button>
       </form>
     </main>
   </div>
+
   <script src="./script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const contactForm = document.getElementById('contactForm');
+      const toast = document.getElementById('toast');
+
+      contactForm.addEventListener('submit', (e) => {
+        // ページが再読み込みされるのを防ぐ
+        e.preventDefault();
+
+        // 1. 画面上部に「送信されました」の通知を表示
+        toast.classList.add('show');
+
+        // 2. 入力した内容をリセット（空欄に戻す）
+        contactForm.reset();
+
+        // 3. 3秒後に通知を自動で消す
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 3000);
+      });
+    });
+  </script>
 </body>
 </html>
