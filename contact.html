@@ -54,20 +54,19 @@
       <form id="contactForm">
         <div class="form-group">
           <label class="form-label">お名前</label>
-          <input type="text" id="userName" class="form-input" placeholder="轟駆 雷名" required>
+          <input type="text" id="userName" class="form-input" placeholder="例：轟駆 雷名" required>
         </div>
 
         <div class="form-group">
           <label class="form-label">メールアドレス</label>
-          <input type="email" id="userEmail" class="form-input" placeholder="sample_user@example.com" required>
+          <input type="email" id="userEmail" class="form-input" placeholder="例：sample_user@example.com" required>
         </div>
 
         <div class="form-group">
           <label class="form-label">お問い合わせ内容</label>
-          <textarea id="userMessage" class="form-input" placeholder="トイレに行きたい" required></textarea>
+          <textarea id="userMessage" class="form-input" placeholder="例：トイレに行きたい" required></textarea>
         </div>
 
-        <!-- type="submit" にすることで未入力チェックが自動で働きます -->
         <button type="submit" class="btn-neon" style="margin-top: 20px;">内容を送信</button>
       </form>
     </main>
@@ -80,16 +79,10 @@
       const toast = document.getElementById('toast');
 
       contactForm.addEventListener('submit', (e) => {
-        // ページが再読み込みされるのを防ぐ
         e.preventDefault();
-
-        // 1. 画面上部に「送信されました」の通知を表示
         toast.classList.add('show');
-
-        // 2. 入力した内容をリセット（空欄に戻す）
         contactForm.reset();
 
-        // 3. 3秒後に通知を自動で消す
         setTimeout(() => {
           toast.classList.remove('show');
         }, 3000);
