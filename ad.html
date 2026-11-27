@@ -5,11 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>広告</title>
   <link rel="stylesheet" href="./style.css">
+  <style>
+    /* 閉じるボタンを最初は非表示にし、出現時にふわっと表示させる設定 */
+    #closeBtn {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s ease;
+    }
+    #closeBtn.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* ロードバーの色と滑らかな動きを確実に適用する設定 */
+    #loadingBar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #00C7FF, #007AFF);
+      border-radius: 4px;
+      transition: width 2s linear;
+    }
+  </style>
 </head>
 <body>
   <div class="app-viewport" style="background: linear-gradient(135deg, #FFF5F5, #FFEBF0);">
     <header class="app-header" style="background: transparent; border: none; box-shadow: none;">
-      <a href="./navigation.html" class="back-btn-fixed">戻る</a>
+      <a href="./navigation.html" id="closeBtn" class="back-btn-fixed">閉じる</a>
     </header>
 
     <main class="app-content" style="justify-content: space-between; align-items: center; text-align: center;">
@@ -24,12 +45,29 @@
 
       <div style="width: 100%; margin-bottom: 30px;">
         <div style="width: 100%; height: 8px; background: #E5E5EA; border-radius: 4px; overflow: hidden;">
-          <div style="width: 70%; height: 100%; background: var(--primary-grad);"></div>
+          <div id="loadingBar"></div>
         </div>
         <p style="font-size: 12px; color: var(--text-muted); margin-top: 10px; font-weight: bold;">読み込み中...</p>
       </div>
     </main>
   </div>
+
   <script src="./script.js"></script>
+  <script>
+    window.addEventListener('load', () => {
+      const loadingBar = document.getElementById('loadingBar');
+      const closeBtn = document.getElementById('closeBtn');
+
+      // 1. 画面が開いたらすぐにロードバーを0%→100%へ2秒かけて進める
+      setTimeout(() => {
+        loadingBar.style.width = '100%';
+      }, 50);
+
+      // 2. 画面が開いてから2秒後（2000ミリ秒後）に「閉じる」ボタンを表示する
+      setTimeout(() => {
+        closeBtn.classList.add('visible');
+      }, 2000);
+    });
+  </script>
 </body>
 </html>
