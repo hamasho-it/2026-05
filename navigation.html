@@ -5,6 +5,82 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ナビ画面</title>
   <link rel="stylesheet" href="./style.css">
+  
+  <!-- LeafletのCSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- ルート案内プラグイン（Leaflet Routing Machine）のCSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+  
+  <style>
+    /* style.cssの制限で地図が潰れるのを防ぐ設定 */
+    .app-viewport, .app-content {
+      height: auto !important;
+      min-height: 100vh;
+      overflow-y: auto !important;
+    }
+
+    /* 地図エリア */
+    .map-wrapper {
+      position: relative;
+      display: block !important;
+      width: 100% !important;
+      height: 450px !important;
+      min-height: 450px !important;
+      margin-bottom: 16px;
+      border-radius: var(--radius-lg, 12px);
+      overflow: hidden;
+      border: 2px solid #ddd;
+      background-color: #e5e3df;
+    }
+    #map {
+      display: block !important;
+      width: 100% !important;
+      height: 450px !important;
+      z-index: 1;
+    }
+
+    /* ルート案内プラグイン標準の英語テキストパネルを非表示にする */
+    .leaflet-routing-container {
+      display: none !important;
+    }
+
+    /* 現在地ボタン */
+    .gps-btn {
+      position: absolute;
+      bottom: 20px;
+      right: 12px;
+      z-index: 1000;
+      background-color: white;
+      color: #333;
+      border: none;
+      border-radius: 50px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: bold;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .gps-btn:hover {
+      background-color: #f8f9fa;
+    }
+
+    /* Googleマップ連携ボタン（カード内） */
+    .google-navi-link {
+      display: inline-block;
+      margin-top: 10px;
+      background-color: rgba(255, 255, 255, 0.22);
+      color: #FFF;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+  </style>
 </head>
 <body>
   <div class="app-viewport">
@@ -14,22 +90,131 @@
     </header>
 
     <main class="app-content">
+      <!-- 青い案内カード -->
       <div style="background: linear-gradient(135deg, #00C7FF, #007AFF); color: #FFF; padding: 18px; border-radius: var(--radius-lg); margin-bottom: 16px; box-shadow: 0 8px 25px rgba(0, 122, 255, 0.3);">
-        <p style="font-size: 13px; font-weight: bold; opacity: 0.9;">ルート案内</p>
-        <p style="font-size: 17px; font-weight: 900; margin-top: 4px;">300m先「サンプル交差点」を右折してください</p>
+        <p style="font-size: 13px; font-weight: bold; opacity: 0.95;">🚗 浜田商業高校 → ゆうひパーク浜田 駐車場</p>
+        <p style="font-size: 20px; font-weight: 900; margin-top: 4px;" id="routeSummary">車での想定時間：計算中...</p>
+        <p style="font-size: 12px; opacity: 0.9; margin-top: 4px;">※浜田バイパス西口から原井ICを経て駐車場へそのまま進入します</p>
+        <a class="google-navi-link" href="https://www.google.com/maps/dir/?api=1&origin=34.869301,132.059664&waypoints=34.875820,132.060450|34.885101,132.067936&destination=34.888680,132.071360&travelmode=driving" target="_blank">
+          🧭 Googleマップで実際の音声ナビを開く
+        </a>
       </div>
 
-      <div class="img-container" style="flex: 1; min-height: 280px; margin-bottom: 16px;">
-        <img src="./images/map-navigation.png" alt="ナビ地図" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-        <div class="img-fallback" style="height: 100%; width: 100%; display: none; flex-direction: column;">
-          <span style="font-size: 40px;">📍</span>
-          <span>進行ルート表示ナビ地図</span>
-        </div>
+      <!-- Leafletルート地図 -->
+      <div class="map-wrapper">
+        <button id="gpsBtn" class="gps-btn" type="button">📍 現在地へ移動</button>
+        <div id="map"></div>
       </div>
 
+      <!-- 目的地到着ボタン -->
       <a href="./arrival.html" class="btn-neon btn-secondary-neon">目的地到着</a>
     </main>
   </div>
+
   <script src="./script.js"></script>
+  <!-- LeafletのJavaScript -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- ルート案内プラグインのJavaScript -->
+  <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 出発地：島根県立浜田商業高校（浜田市熱田町675）
+      const startLatLng = L.latLng(34.869301, 132.059664);
+      // 通過ポイント1（ピン非表示）：浜田バイパス西口交差点（バイパス進入）
+      const bypassWestEntrance = L.latLng(34.875820, 132.060450);
+      // 通過ポイント2（ピン非表示）：原井IC 合流地点（そのままバイパス本線へ）
+      const haraiIcMerge = L.latLng(34.885101, 132.067936);
+      // 目的地：道の駅 ゆうひパーク浜田 駐車場（進入路から入った駐車エリアで停止・折り返しなし）
+      const parkingEndLatLng = L.latLng(34.888680, 132.071360);
+
+      // 1. 地図の初期化
+      const map = L.map('map').setView([34.879, 132.065], 14);
+
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(map);
+
+      // 2. ルート設定（駐車場に入った時点でルート終了・Uターンなし）
+      const routingControl = L.Routing.control({
+        waypoints: [
+          startLatLng,
+          bypassWestEntrance,
+          haraiIcMerge,
+          parkingEndLatLng
+        ],
+        routeWhileDragging: true,
+        showAlternatives: false,
+        fitSelectedRoutes: true,
+        lineOptions: {
+          styles: [{ color: '#007AFF', opacity: 0.85, weight: 6 }]
+        },
+        createMarker: function(i, waypoint, n) {
+          // 途中の通過ポイントにはピンを立てず、出発(0)と到着(n-1)のみピンを表示
+          if (i !== 0 && i !== n - 1) {
+            return null;
+          }
+
+          const label = (i === 0)
+            ? "<b>出発：島根県立浜田商業高校</b><br>（ドラッグで出発地を変更できます）"
+            : "<b>到着：道の駅 ゆうひパーク浜田 駐車場</b><br>バイパスから直接駐車場へ到着";
+          return L.marker(waypoint.latLng, { draggable: true }).bindPopup(label);
+        }
+      }).addTo(map);
+
+      // 3. ルート計算完了時に青いカード内の「想定時間・距離」を更新
+      routingControl.on('routesfound', function(e) {
+        const summary = e.routes[0].summary;
+        const minutes = Math.ceil(summary.totalTime / 60);
+        const km = (summary.totalDistance / 1000).toFixed(1);
+
+        document.getElementById('routeSummary').textContent = `車：約 ${minutes} 分（最短距離 ${km} km）`;
+      });
+
+      routingControl.on('routingerror', function() {
+        document.getElementById('routeSummary').textContent = "ルートを取得できませんでした";
+      });
+
+      // 4. スマホのGPSで現在地に移動する機能
+      let currentLocationMarker = null;
+      let currentLocationCircle = null;
+
+      document.getElementById('gpsBtn').addEventListener('click', () => {
+        map.locate({ setView: true, maxZoom: 16 });
+      });
+
+      map.on('locationfound', (e) => {
+        if (currentLocationMarker) {
+          map.removeLayer(currentLocationMarker);
+          map.removeLayer(currentLocationCircle);
+        }
+
+        currentLocationCircle = L.circle(e.latlng, {
+          radius: e.accuracy / 2,
+          color: '#007bff',
+          fillColor: '#007bff',
+          fillOpacity: 0.15
+        }).addTo(map);
+
+        currentLocationMarker = L.circleMarker(e.latlng, {
+          radius: 8,
+          color: 'white',
+          weight: 2,
+          fillColor: '#007bff',
+          fillOpacity: 1
+        }).addTo(map).bindPopup("現在地はここです").openPopup();
+      });
+
+      map.on('locationerror', () => {
+        alert("現在地を取得できませんでした。\n端末の位置情報設定がオンになっているか確認してください。");
+      });
+
+      // 描画サイズを再計算
+      setTimeout(() => {
+        map.invalidateSize();
+      }, 300);
+    });
+  </script>
 </body>
 </html>
